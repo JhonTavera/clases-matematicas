@@ -1,0 +1,155 @@
+PUERTO FORTUNA — REVISIÓN INDEPENDIENTE DE EXPERIENCIA
+Fecha: 5 de diciembre de 2026
+
+RESULTADO
+                        Primera pasada    Versión corregida
+Jugabilidad                 6/10                8/10
+Estética                    7/10                8/10
+
+Las notas expresan un juicio experto de interfaz y experiencia educativa.
+No son una medición de aprendizaje, satisfacción o rendimiento de alumnos.
+La versión corregida resuelve los cinco problemas prioritarios de la primera
+pasada. No observé un bloqueo de uso en la evidencia final examinada.
+
+ALCANCE Y MÉTODO
+Primera pasada: interacción directa del revisor en la versión publicada
+https://jhontavera.github.io/clases-matematicas/cursos/calculo/puerto-fortuna/?v=20261205-radio-mesa1
+Se recorrieron introducción, tres oficinas, libreta, decisión y resultado del
+contrato 1. Se probaron 390 x 844, 320 x 568 y 844 x 390; también se inspeccionó
+el resultado a 1280 x 720. No se completaron los contratos 2 y 3 en esa pasada.
+
+Segunda pasada: revisión independiente de once capturas, mediciones del DOM,
+registro de accesibilidad del recorrido y fuentes del juego local servido en
+http://127.0.0.1:4173/adventure.html. La sesión del revisor no logró recuperar
+el navegador: su inventario no mostraba ningún navegador disponible, incluso
+tras reiniciar la herramienta. Por ello, la sesión principal ejecutó el
+recorrido y capturó la evidencia; el revisor inspeccionó los archivos y emitió
+su propio juicio. No se presenta esta segunda pasada como una partida operada
+directamente por el revisor.
+
+La evidencia cubre 320 x 568, 390 x 844, 844 x 390 y escritorio 1366 x 768.
+El recorrido registrado completó tres contratos: 600 unidades en el primero,
+reintento con 1.095; 1.500 en el segundo; 4.800 y reorden del 10 % en el tercero.
+El cierre mostró $49.905 de fondo y el acceso a la revisión de la gerencia.
+
+RÚBRICA CONSERVADA ENTRE PASADAS
+Escala: 1–3 impide la experiencia; 4–5 exige correcciones importantes;
+6–7 usable con problemas visibles; 8–9 sólido; 10 excepcional sin problemas
+relevantes observados. Las notas globales se comunican como enteros.
+
+Jugabilidad                               Peso    Nota final
+Claridad de objetivos                     20 %       8
+Navegación y ritmo                        20 %       7
+Controles y adaptación móvil              25 %       8
+Autonomía de razonamiento                 25 %       9
+Retroalimentación                        10 %       8
+Promedio ponderado: 8,05 -> 8/10.
+
+Estética                                  Peso    Nota final
+Identidad y coherencia                    30 %       9
+Jerarquía visual                          25 %       8
+Estabilidad de composición                30 %       8
+Legibilidad                               15 %       7
+Promedio ponderado: 8,15 -> 8/10.
+
+La primera pasada se registró con notas globales 6/10 y 7/10 y con esta
+rúbrica; no se inventan ahora subnotas retrospectivas para sus criterios.
+
+HALLAZGOS Y VERIFICACIÓN
+1. Personaje y diálogo estables.
+   Antes: en 320 x 568, Ernesto pasó de 257 a 137 px de altura mientras se
+   completaba el texto del diálogo 3/4, una reducción aproximada del 47 %.
+   Después: las capturas 02 y 03 mantienen a Lucía en la misma posición y
+   escala con y sin informe. mediciones.json registra un sprite de
+   92,875 x 185,953 px en tres estados: texto completo sin informe, comienzo
+   de escritura con informe y texto completo con informe. La celda permanece
+   en 120 x 186 px y el diálogo en 196 px. La solución elimina el salto
+   observado, sin desplazar el botón de avance.
+
+2. Datos disponibles sin entregar el procedimiento de solución.
+   Antes: la libreta revelaba Wilson antes de responder. Tras enviar 600
+   unidades, la ayuda mostraba el mejor lote de 1.095 y permitía rehacer.
+   Después: el registro de la libreta contiene los datos del equipo y no el
+   desplegable de fórmula. El balance previo al cierre compara únicamente las
+   cuentas de la decisión enviada, sin columna óptima. La revisión completa
+   aparece al finalizar la travesía; el código también contempla el cierre
+   por quiebra. Esa rama de quiebra no se recorrió en esta revisión visual.
+   El tramo de 1.500 unidades ya no recibe un tratamiento visual que lo
+   señale como respuesta; la captura 06 presenta los tres precios por igual.
+
+3. Se conserva la primera propuesta.
+   La revisión final muestra 600 unidades y dos propuestas en el contrato 1,
+   aunque el segundo intento fue 1.095. Los contratos 2 y 3 muestran una
+   propuesta cada uno. El código de assessment.js conserva first y aumenta
+   attempts; adventure.js construye la comparación con esa primera decisión.
+   Esto distingue el primer desempeño de la práctica posterior. La sesión
+   principal también informó persistencia tras recargar; no se repitió esa
+   operación desde el navegador del revisor.
+
+4. Objetivo del mapa visible en el teléfono pequeño.
+   Antes: el indicador del fondo tapaba parte de la instrucción del mapa.
+   Después: la captura 01 muestra capítulo, fondo, objetivo y estado del
+   puerto en zonas separadas. La instrucción se puede leer completa.
+
+5. Fichas compactas y resultados desde el comienzo.
+   Antes: la ficha de compras dedicaba casi todo su espacio al título; el
+   importe quedaba bajo desplazamiento. El resultado abría desplazado hasta
+   el desplegable de cuentas, ocultando título y estrellas.
+   Después: la captura 03 da prioridad a “Importación”, $600 y su unidad.
+   Las capturas 05 y 08 muestran primero estrellas, título y relato del
+   cierre. El registro AX confirma el foco sobre el título del resultado.
+
+6. Corrección adicional de la revisión final en móvil.
+   La captura intermedia 09 reveló una tabla más ancha que el panel, con
+   importes recortados y desplazamiento horizontal. No representa el estado
+   final evaluado. Las capturas 10 y 11 muestran cada cuenta con dos columnas
+   identificadas: primera decisión y referencia óptima. Los importes visibles
+   caben completos tanto en 390 como en 320 px. La lectura requiere únicamente
+   desplazamiento vertical en los ejemplos revisados.
+
+FORTALEZAS Y MEJORAS MENORES
+La ambientación del puerto, la paleta y los personajes mantienen una identidad
+coherente. La vista horizontal y el escritorio distribuyen bien personaje,
+datos y diálogo. El recorrido de oficinas, informes y firma comunica la tarea,
+y el cierre final permite estudiar la diferencia entre decisión y referencia.
+
+Todavía hay bastante lectura repetida entre oficinas. En 320 x 568 algunos
+diálogos requieren desplazamiento interno, aunque el botón queda accesible.
+Una futura mejora sería dividir los mensajes largos en intervenciones más
+cortas y facilitar el salto entre contratos dentro de la revisión final.
+Estas oportunidades justifican mantener las notas en 8, sin considerarlas
+fallos que impidan jugar en la evidencia examinada.
+
+LÍMITES DE LA CONCLUSIÓN
+- Los tamaños de pantalla fueron emulados en navegador. No se probaron
+  teléfonos físicos, teclado virtual, gestos táctiles ni áreas seguras reales.
+- La segunda valoración visual usa capturas de la sesión principal; no mide
+  directamente fluidez de animación, latencia o calidad del audio.
+- No se realizó un estudio con alumnos ni una auditoría completa de
+  accesibilidad, compatibilidad entre navegadores o seguridad.
+- El historial se guarda localmente. No es un registro protegido ni acredita
+  identidad: puede reiniciarse o modificarse desde el entorno del cliente.
+  Sirve como apoyo a la revisión pedagógica, no como prueba inviolable.
+- El juego registra decisiones numéricas; esta revisión no demuestra que un
+  resultado correcto equivalga a una explicación matemática comprendida.
+- Esta revisión evalúa la versión local corregida. La publicación posterior
+  debe verificarse por separado.
+
+EVIDENCIA CONSERVADA
+Directorio: revision-capturas/
+01-mapa-320.jpg
+02-lucia-sin-informe-320.jpg
+03-lucia-informe-320.jpg
+04-leo-horizontal.jpg
+05-primer-resultado-390.jpg
+06-descuentos-390.jpg
+07-ventas-escritorio.jpg
+08-resultado-final-390.jpg
+09-revision-final-390.jpg (estado intermedio, sustituido por 10 y 11)
+10-cuentas-movil-390.jpg
+11-cuentas-movil-320.jpg
+mediciones.json
+recorrido-AX.txt
+
+Fuentes inspeccionadas: dist/adventure.js, dist/adventure.css y
+dist/assessment.js. El revisor no modificó el juego ni publicó cambios.
