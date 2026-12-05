@@ -1,0 +1,26 @@
+PUERTO FORTUNA — ARTE Y SONIDO
+
+Las imágenes se generaron con la herramienta integrada image_gen.
+Escenario original: dist/assets/harbor-story.png
+Escenario actual: dist/assets/harbor-sales.png (cuadro con ventas constantes)
+Personajes: dist/assets/crew-story.png (con transparencia)
+Ambas están incorporadas también en Puerto-Fortuna.html.
+
+Los sonidos de diálogo y celebración se sintetizan con Web Audio dentro
+del juego. La música de fondo usa el archivo aportado por el usuario:
+dist/assets/tropico-music-1-39.mp3 — «Tropico Music 1 39».
+Música y derechos de sus respectivos titulares. Créditos disponibles en el menú.
+El HTML autónomo incorpora el MP3; la versión web lo carga al iniciar la partida.
+La opción elegida por el usuario es “Soniditos de videojuego”.
+Como alternativa opcional, el menú ofrece la voz española del dispositivo.
+
+EDICIÓN DEL CUADRO DE VENTAS
+Herramienta integrada image_gen, sin API ni CLI.
+Archivo final: dist/assets/harbor-sales.png.
+Prompt: Edit the provided image with only ONE small targeted change. This is a background for an existing point-and-click game; preserve the entire composition, exact positions of all offices and buildings, all colors, style, ship, plants, courtyard, furniture, lighting, camera, and image aspect ratio. In the blue sales office on the RIGHT, on the back wall is a beige framed board currently showing a black zigzag line descending downward to the right. REPLACE ONLY the content inside that beige board with a simple clean hand-painted bar chart of FOUR TEAL BARS OF EQUAL HEIGHT, denoting constant monthly sales. Add a small readable Spanish title 'VENTAS' along the top of that board. No descending or rising trend line, no arrows, no extra text. Match the original painterly material and existing frame exactly. Do not change anything outside that small board. Keep the image full bleed, 16:9 wide, preserve the existing richly detailed painted Caribbean harbor. No characters, no new objects or UI.
+
+PROMPT DEL ESCENARIO
+Create a polished background for a cozy story-driven business videogame, wide landscape 16:9, no text or letters, no UI. A charming miniature Caribbean import company at a sunny turquoise harbor, crisp hand-painted 2.5D animated film game art, richly detailed, warm coral roofs, dark ocean blue, saturated teal water, lush tropical plants, soft painterly shadows. Camera slightly elevated frontal, readable composition for point-and-click navigation. Upper half: harbor ocean, a beautiful cargo ship slightly left behind buildings, stacked colorful shipping containers on distant dock, cranes to the right, sailboats and distant coastal town, fluffy ivory clouds, seagulls. Middle lower half: three distinct adjacent open-front buildings/rooms, each fully visible. Left quarter around x25%: cozy accounting/import purchase office with coral roof, desk, ledger and brass lamp, paperwork and calculator. Center x50%: large orange warehouse open doors, neat shelves and cardboard boxes, yellow loading pallet. Right x76%: blue sales office/shop with large open window, product display, desk and hand-drawn declining zigzag inventory graph on wall (only lines, no numbers). Paved connecting courtyard in foreground, low palms and planter edges, tiny manager bungalow bottom left with a worn chair outside, small fountain on right. Main important buildings between y42% and y75%. No people, no characters, no logos, no watermarks. Full bleed cinematic game environment, NOT an isometric dashboard, NOT a website mockup, not photorealistic. Keep every office distinct and attractive, give objects material depth and personality.
+
+PROMPT DE LOS PERSONAJES
+Create a transparent-background character sprite sheet for a cozy narrative business videogame. Wide landscape canvas with exactly FOUR separate full-body cartoon adult coworkers in a single horizontal row, each inside their own equal-width quarter, equal scale, plenty of transparent separation, no overlap and no shadows touching neighbors. Consistent polished 2.5D hand-painted animated-film style, expressive faces, approachable charming proportions, large heads and eyes, warm Caribbean workplace vibe, crisp silhouette with beautiful shading, transparent background. In leftmost quarter: welcoming older male company director, curly silver hair, round glasses, warm tan skin, navy suit, white shirt, bright coral necktie, one hand gesturing welcome. Second quarter: young female accountant/import purchasing expert, dark wavy shoulder-length hair, round glasses, medium brown skin, cream blouse and teal vest, holding clipboard and pen. Third quarter: female warehouse supervisor with yellow safety helmet and orange reflective vest, tan skin, blue work trousers and workboots, hand on hip, confident smiling. Fourth quarter: young male sales expert, curly dark hair, brown skin, mint shirt with rolled sleeves, navy trousers, carrying a small tablet, animated friendly expression. Characters all face the viewer in slightly three-quarter poses, framed head-to-toe from same baseline. No text, no symbols, no labels, no environment. Deliver actual alpha transparency.
