@@ -10,7 +10,7 @@ Los sonidos de diálogo y celebración se sintetizan con Web Audio dentro
 del juego. La música de fondo usa el archivo aportado por el usuario:
 dist/assets/tropico-music-1-39.mp3 — «Tropico Music 1 39».
 Música y derechos de sus respectivos titulares. Créditos disponibles en el menú.
-El HTML autónomo incorpora el MP3; la versión web lo carga al iniciar la partida.
+El HTML autónomo incorpora el MP3; la versión web lo carga al encender la radio.
 La opción elegida por el usuario es “Soniditos de videojuego”.
 Como alternativa opcional, el menú ofrece la voz española del dispositivo.
 

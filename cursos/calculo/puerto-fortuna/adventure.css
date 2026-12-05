@@ -162,3 +162,17 @@ dialog{color:var(--ink);font-family:var(--body);padding:0;max-height:90dvh;overf
  .cinematic .bank-info>span:first-child{line-height:1.2}.cinematic .bank-info strong{font-size:16px}
  .cinematic .bank-track{height:9px;margin-top:3px}
 }
+
+/* A small portable radio is the only shortcut that starts the soundtrack. */
+.radio-tool svg{width:34px;height:34px;fill:none;stroke:#705334;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.radio-tool .radio-case{fill:#b77a46;stroke:#65472d}.radio-tool .radio-dial{fill:#d8c799;stroke:#614b32}
+.radio-tool .radio-speaker{stroke:#603d28;stroke-width:1.8}.radio-tool .radio-power{fill:#826d54;stroke:#f6dba2;stroke-width:1}
+.radio-tool .radio-knob{fill:#edc778;stroke:#69492e}.radio-tool .radio-notes{opacity:0;stroke:#4c8971}
+.radio-tool.is-on .radio-power{fill:#8bdf8f}.radio-tool.is-on .radio-dial{fill:#fae99e;filter:drop-shadow(0 0 2px #ffdf63)}
+.radio-tool.is-playing .radio-notes{opacity:1;animation:radio-notes 1.6s ease-in-out infinite}
+.radio-tool.is-on{background:#fff1bd;border-color:#8c9b60}
+.welcome-radio{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:9;width:66px;height:65px;border:2px solid #bf985e;border-radius:13px;background:#fff1d5ef;box-shadow:0 4px 0 #765831c9;display:grid;place-content:center}
+.welcome-radio:after{content:'RADIO';font-size:9px;font-weight:bold;letter-spacing:1px;color:#735731;line-height:1.2;text-align:center}
+.welcome-radio svg{width:42px;height:39px}.game:not(.welcome) .welcome-radio{display:none}
+@keyframes radio-notes{0%,100%{transform:translateY(1px)}50%{transform:translateY(-1px)}}
+@media(max-width:700px){.radio-tool svg{width:28px;height:31px}.welcome-radio{width:52px;height:54px;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}.welcome-radio svg{width:33px;height:33px}}

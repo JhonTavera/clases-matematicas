@@ -6,21 +6,35 @@
   const KEY='puerto-fortuna-partida-v2',AUDIOKEY='puerto-fortuna-sonido';
   const people={director:{name:'Don Ernesto',role:'Fundador de Atlas Imports',sprite:'director',pitch:145},compras:{name:'Lucía',role:'Compras e importaciones',sprite:'accountant',pitch:235},almacen:{name:'Mara',role:'Jefa de almacén',sprite:'warehouse',pitch:195},ventas:{name:'Leo',role:'Equipo de ventas',sprite:'sales',pitch:180}};
   let state=P.fresh(),saved=null,voice='game',volume=.35,audioCtx=null,sequence=[],page=0,onConversationEnd=null,currentSpeaker='director',typing=null,typeText='',typed=0,toastTimer=null,simTimer=null,pending=null,busy=false,mode='q',openedNotebookFromDesk=false;
-  let musicEnabled=true,musicVolume=.14,musicStarted=false,musicPending=false;
+  // The radio always starts off, even if it was on during the previous visit.
+  let musicEnabled=false,musicVolume=.14,musicAttempt=0;
   const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  try{const pref=JSON.parse(localStorage.getItem(AUDIOKEY)||'null');if(pref&&['game','speech','off'].includes(pref.voice)){voice=pref.voice;volume=Math.min(1,Math.max(0,Number(pref.volume)||0));if(typeof pref.musicEnabled==='boolean')musicEnabled=pref.musicEnabled;if(Number.isFinite(pref.musicVolume))musicVolume=Math.min(1,Math.max(0,pref.musicVolume));}}catch{}
+  try{const pref=JSON.parse(localStorage.getItem(AUDIOKEY)||'null');if(pref&&['game','speech','off'].includes(pref.voice)){voice=pref.voice;volume=Math.min(1,Math.max(0,Number(pref.volume)||0));if(Number.isFinite(pref.musicVolume))musicVolume=Math.min(1,Math.max(0,pref.musicVolume));}}catch{}
   try{const candidate=JSON.parse(localStorage.getItem(KEY)||'null');if(candidate?.version===2&&typeof candidate.name==='string'&&candidate.name.length>0&&Number.isInteger(candidate.level)&&candidate.level>=0&&candidate.level<=2&&Number.isFinite(candidate.baseBank)&&candidate.baseBank>0){
     saved={...P.fresh(candidate.name.slice(0,24)),...candidate,seen:Array.isArray(candidate.seen)?candidate.seen.filter(x=>['compras','almacen','ventas'].includes(x)):[]};
     if(candidate.last?.result){const checked=P.settle(saved,candidate.last.result.q,candidate.last.result.percent);saved.last=checked.valid?checked:null;if(saved.last){saved.bank=checked.bank;saved.upgrade=checked.upgrade;}}
   }}catch{}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{} }
   function sayStatus(text){$('live-status').textContent=text;}
-  function initAudio(){musicStarted=true;syncMusic();if(voice==='off')return;try{if(!audioCtx){const C=window.AudioContext||window.webkitAudioContext;if(C)audioCtx=new C();}if(audioCtx?.state==='suspended')audioCtx.resume().catch(()=>{});}catch{} }
+  function initAudio(){if(voice==='off')return;try{if(!audioCtx){const C=window.AudioContext||window.webkitAudioContext;if(C)audioCtx=new C();}if(audioCtx?.state==='suspended')audioCtx.resume().catch(()=>{});}catch{} }
+  function updateRadio(){
+    const playing=musicEnabled&&!$('background-music').paused&&!document.hidden&&musicVolume>0;
+    document.querySelectorAll('[data-radio]').forEach(button=>{
+      button.classList.toggle('is-on',musicEnabled);button.classList.toggle('is-playing',playing);
+      button.setAttribute('aria-pressed',String(musicEnabled));
+      button.setAttribute('aria-label',`${musicEnabled?'Apagar':'Encender'} la radio: música Tropico`);
+      button.title=musicEnabled?'Apagar la radio':'Encender la radio · Tropico';
+    });
+    $('music-enabled').checked=musicEnabled;
+  }
+  function setRadio(enabled){musicEnabled=enabled;if(enabled&&musicVolume===0)musicVolume=.14;syncMusic();saveSound();}
   function syncMusic(){
-    const music=$('background-music');music.volume=musicVolume;
-    $('music-enabled').checked=musicEnabled;$('music-volume').value=Math.round(musicVolume*100);$('music-volume-label').textContent=Math.round(musicVolume*100)+' %';
-    if(!musicStarted||!musicEnabled||musicVolume===0||document.hidden){music.pause();$('music-status').textContent=!musicEnabled||musicVolume===0?'Música en silencio.':!musicStarted?'La música empieza al comenzar la aventura.':'Música en pausa mientras estás fuera del juego.';return;}
-    if(music.paused&&!musicPending){musicPending=true;$('music-status').textContent='Preparando la música…';music.play().then(()=>{if(!musicEnabled||document.hidden)music.pause();}).catch(()=>{$('music-status').textContent='Activa «Escuchar Tropico» para iniciar la música.';}).finally(()=>{musicPending=false;});}
+    const music=$('background-music'),attempt=++musicAttempt;music.volume=musicVolume;
+    $('music-volume').value=Math.round(musicVolume*100);$('music-volume-label').textContent=Math.round(musicVolume*100)+' %';
+    if(!musicEnabled||musicVolume===0||document.hidden){music.pause();updateRadio();$('music-status').textContent=!musicEnabled?'La radio está apagada. Tócala para escuchar Tropico.':musicVolume===0?'Radio encendida con el volumen en cero.':'Radio en pausa mientras estás fuera del juego.';return;}
+    updateRadio();
+    if(music.paused){$('music-status').textContent='Sintonizando Tropico…';music.play().then(()=>{if(attempt===musicAttempt)updateRadio();}).catch(()=>{if(attempt!==musicAttempt)return;musicEnabled=false;updateRadio();$('music-status').textContent='No se pudo encender la música. Vuelve a tocar la radio.';});}
+    else $('music-status').textContent='Tropico · en reproducción';
   }
   function tone(freq,duration=.08,gain=.07,type='triangle',delay=0){if(voice==='off'||!audioCtx||audioCtx.state!=='running')return;try{const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.78,t+duration);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain*volume,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration+.015);}catch{} }
   function stopSpeech(){try{window.speechSynthesis?.cancel();}catch{} }
@@ -221,7 +235,7 @@
   $('result-next').addEventListener('click',()=>{const r=state.last;if(!r)return;$('results').close();if(r.bank<=0||(state.level===2&&!state.completed)){restart();return;}if(state.completed){showMap();conversation('map',[{text:`Mira lo que construimos, ${state.name}. El fondo alcanza ${money(state.bank)}, la empresa está renovada y tus decisiones hicieron la diferencia. ¡Este puerto lleva tu firma!`,lastLabel:'Explorar mi empresa'}],showMap);return;}const advanced=P.next(state);if(advanced){state=advanced;save();chapterIntro();}});
   $('results').addEventListener('cancel',()=>{if(state.bank<=0)state.phase='result';});
   document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
-  $('bank-button').addEventListener('click',()=>$('rules').showModal());$('sound-button').addEventListener('click',()=>{$('settings').showModal();});
+  $('bank-button').addEventListener('click',()=>$('rules').showModal());$('sound-button').addEventListener('click',()=>{$('menu').close();$('settings').showModal();});
   $('menu-button').addEventListener('click',()=>{$('restart-confirm').hidden=true;$('menu').showModal();});$('restart-button').addEventListener('click',()=>$('restart-confirm').hidden=false);$('confirm-restart').addEventListener('click',restart);
   $('credits-button').addEventListener('click',()=>{$('menu').close();$('credits').showModal();});
   $('expand-clue').addEventListener('click',()=>{const office=sequence[page]?.prop;if(!office)return;completeText();$('report-title').textContent='La ficha de '+people[office].name;$('report-content').innerHTML=clueHTML(office);$('office-report').showModal();});
@@ -229,11 +243,13 @@
   if(document.documentElement.requestFullscreen){const fullscreen=document.createElement('button');fullscreen.className='outline-button full-width';fullscreen.textContent='Jugar en pantalla completa';fullscreen.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();$('menu').close();}catch{toast('El navegador no permitió la pantalla completa.');}});$('rules-button').before(fullscreen);}
   document.querySelectorAll('input[name="voice"]').forEach(input=>{input.checked=input.value===voice;input.addEventListener('change',()=>{voice=input.value;stopSpeech();initAudio();saveSound();});});
   $('volume').value=volume*100;$('volume').addEventListener('input',()=>{volume=Number($('volume').value)/100;saveSound();});
-  function saveSound(){try{localStorage.setItem(AUDIOKEY,JSON.stringify({voice,volume,musicEnabled,musicVolume}));}catch{} }
-  $('music-enabled').addEventListener('change',()=>{musicEnabled=$('music-enabled').checked;musicStarted=true;syncMusic();saveSound();});
+  function saveSound(){try{localStorage.setItem(AUDIOKEY,JSON.stringify({voice,volume,musicVolume}));}catch{} }
+  document.querySelectorAll('[data-radio]').forEach(button=>button.addEventListener('click',()=>setRadio(!musicEnabled)));
+  $('music-enabled').addEventListener('change',()=>setRadio($('music-enabled').checked));
   $('music-volume').addEventListener('input',()=>{musicVolume=Number($('music-volume').value)/100;syncMusic();saveSound();});
-  $('background-music').addEventListener('playing',()=>{$('music-status').textContent='Tropico · en reproducción';});
-  $('background-music').addEventListener('error',()=>{$('music-status').textContent='No se pudo cargar la música. Puedes seguir jugando.';});
+  $('background-music').addEventListener('playing',()=>{updateRadio();$('music-status').textContent='Tropico · en reproducción';});
+  $('background-music').addEventListener('pause',updateRadio);
+  $('background-music').addEventListener('error',()=>{musicEnabled=false;updateRadio();$('music-status').textContent='No se pudo cargar la música. Puedes seguir jugando.';});
   $('test-voice').addEventListener('click',()=>{initAudio();if(voice==='speech')talkVoice('¡Bienvenido a Puerto Fortuna! Tu equipo está listo para trabajar.','director');else if(voice==='game')[180,230,190,250,160,210].forEach((f,i)=>tone(f,.08,.12,'triangle',i*.1));});
   document.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&!$('dialogue').hidden&&$('name-entry').hidden&&!document.querySelector('dialog[open]')&&!['BUTTON','INPUT','TEXTAREA'].includes(event.target.tagName)){event.preventDefault();nextPage();}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSpeech();if(typing)completeText();}syncMusic();});
