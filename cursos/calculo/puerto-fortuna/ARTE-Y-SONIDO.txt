@@ -2,7 +2,9 @@ PUERTO FORTUNA — ARTE Y SONIDO
 
 Las imágenes se generaron con la herramienta integrada image_gen.
 Escenario original: dist/assets/harbor-story.png
-Escenario actual: dist/assets/harbor-sales.png (cuadro con ventas constantes)
+Escenario anterior: dist/assets/harbor-sales.png (cuadro con ventas constantes)
+Escenario actual: dist/assets/harbor-radio.png (radio sobre una mesita en el patio)
+Edición de la radio y prompts: ARTE-RADIO.txt
 Personajes: dist/assets/crew-story.png (con transparencia)
 Ambas están incorporadas también en Puerto-Fortuna.html.
 

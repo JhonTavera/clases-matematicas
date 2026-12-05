@@ -22,8 +22,8 @@
     document.querySelectorAll('[data-radio]').forEach(button=>{
       button.classList.toggle('is-on',musicEnabled);button.classList.toggle('is-playing',playing);
       button.setAttribute('aria-pressed',String(musicEnabled));
-      button.setAttribute('aria-label',`${musicEnabled?'Apagar':'Encender'} la radio: música Tropico`);
-      button.title=musicEnabled?'Apagar la radio':'Encender la radio · Tropico';
+      button.setAttribute('aria-label',`${musicEnabled?'Apagar':'Encender'} la radio de la mesita: música Tropico`);
+      button.title=musicEnabled?'Apagar la radio':'Escuchar la radio de la mesita';
     });
     $('music-enabled').checked=musicEnabled;
   }

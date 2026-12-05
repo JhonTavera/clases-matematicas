@@ -1,0 +1,17 @@
+PUERTO FORTUNA — RADIO INTEGRADA EN EL PATIO
+
+Herramienta: image_gen integrada, modo edición. Sin API ni CLI de imágenes.
+Imagen de referencia: dist/assets/harbor-sales.png
+Escenario final: dist/assets/harbor-radio.png
+Uso: fondo del juego; la radio y la mesa forman parte de la ilustración.
+La zona interactiva transparente sigue la cámara. El dial y las notas se animan con CSS.
+
+PROMPT DE CREACIÓN
+Use case: precise-object-edit.
+Asset type: illustrated background for the existing educational game Puerto Fortuna.
+Input image: the attached harbor illustration is the edit target. Preserve its exact 16:9 composition, buildings, harbor, boat, office furniture, shelves, sales chart, plants, fountain, lighting, colors and painterly cartoon style.
+Primary request: add ONE small rustic wooden side table with ONE vintage tabletop radio resting on it, naturally integrated into the courtyard, like a real piece of the scenery. Place it in the open paving just outside the warehouse, slightly to the right of the image center (center x approximately 55.5% of canvas width). The whole table and radio should occupy approximately x=50% to 61%, y=55% to 79% of the canvas; the radio itself should occupy x=52% to 59%, y=55% to 64%, with the tabletop directly below it and the table feet resting on the paving near y=77%. Keep the radio clearly recognizable and unobstructed: warm walnut casing, woven speaker grille, a horizontal ivory tuning dial and two small cream knobs; radio is OFF, no glow or music notes. Perspective, scale, contact shadows and sunlit warm textures must match the adjacent illustrated courtyard. The table must visibly support the radio, with four natural wooden legs. Small soft cast shadow on the paving. No other new props, no people.
+Constraints: this is an in-scene object, never a UI icon or button. No rounded interface card, no floating control, no label saying RADIO, no added captions, no border. Change only the localized courtyard area needed for the small table and radio; keep everything else unchanged, including the four equal-height teal sales bars in the shop. Return the complete background image.
+
+PROMPT FINAL DE AJUSTE
+Use case: precise-object-edit. Edit the attached Puerto Fortuna background. Make just one placement adjustment: move the existing wooden side table and its vintage radio together approximately 65 pixels LEFT and 65 pixels UP in this 1672×940 image, keeping their exact size, design, perspective and relative arrangement. Their contact shadow must move with them and remain grounded on the paving. This puts the radio closer to the center of the scene so the entire table remains visible on a portrait phone. Cleanly restore the original paving at the former location. Do not duplicate the table or radio. Preserve absolutely everything else: harbor, ship, buildings, original furniture, plants, fountain, shop and sales chart, composition, lighting and illustration style. No UI, captions, frames or additional objects.

@@ -163,16 +163,17 @@ dialog{color:var(--ink);font-family:var(--body);padding:0;max-height:90dvh;overf
  .cinematic .bank-track{height:9px;margin-top:3px}
 }
 
-/* A small portable radio is the only shortcut that starts the soundtrack. */
-.radio-tool svg{width:34px;height:34px;fill:none;stroke:#705334;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.radio-tool .radio-case{fill:#b77a46;stroke:#65472d}.radio-tool .radio-dial{fill:#d8c799;stroke:#614b32}
-.radio-tool .radio-speaker{stroke:#603d28;stroke-width:1.8}.radio-tool .radio-power{fill:#826d54;stroke:#f6dba2;stroke-width:1}
-.radio-tool .radio-knob{fill:#edc778;stroke:#69492e}.radio-tool .radio-notes{opacity:0;stroke:#4c8971}
-.radio-tool.is-on .radio-power{fill:#8bdf8f}.radio-tool.is-on .radio-dial{fill:#fae99e;filter:drop-shadow(0 0 2px #ffdf63)}
-.radio-tool.is-playing .radio-notes{opacity:1;animation:radio-notes 1.6s ease-in-out infinite}
-.radio-tool.is-on{background:#fff1bd;border-color:#8c9b60}
-.welcome-radio{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:9;width:66px;height:65px;border:2px solid #bf985e;border-radius:13px;background:#fff1d5ef;box-shadow:0 4px 0 #765831c9;display:grid;place-content:center}
-.welcome-radio:after{content:'RADIO';font-size:9px;font-weight:bold;letter-spacing:1px;color:#735731;line-height:1.2;text-align:center}
-.welcome-radio svg{width:42px;height:39px}.game:not(.welcome) .welcome-radio{display:none}
-@keyframes radio-notes{0%,100%{transform:translateY(1px)}50%{transform:translateY(-1px)}}
-@media(max-width:700px){.radio-tool svg{width:28px;height:31px}.welcome-radio{width:52px;height:54px;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}.welcome-radio svg{width:33px;height:33px}}
+/* The radio is painted into the courtyard. Only its tuning dial and musical
+   notes are animated; the transparent hit area follows the illustrated world. */
+.scene-radio{position:absolute;left:47.7%;top:58.6%;width:7.5%;height:9.2%;min-width:44px;min-height:44px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;z-index:2;cursor:pointer;touch-action:manipulation}
+.scene-radio:focus-visible{outline:2px dashed #fff2a5;outline-offset:4px;box-shadow:0 0 12px #ffdf8a55;border-radius:9px}
+.radio-dial-light{position:absolute;left:26%;top:69%;width:36%;height:16%;border-radius:2px;background:#ffebac;box-shadow:0 0 9px 3px #ffd06f88;mix-blend-mode:screen;opacity:0;pointer-events:none;transition:opacity .3s}
+.scene-radio:hover .radio-dial-light{opacity:.25}.scene-radio.is-on .radio-dial-light{opacity:.8}
+.radio-music-notes{position:absolute;inset:-35% 0 0;pointer-events:none;color:#fff2af;filter:drop-shadow(0 1px 2px #4d341f);font-size:clamp(16px,1.8vw,28px);opacity:0}
+.radio-music-notes i{position:absolute;left:20%;top:0;font-style:normal}.radio-music-notes i+i{left:70%;top:12%;animation-delay:.7s}
+.scene-radio.is-playing .radio-music-notes{opacity:1}.scene-radio.is-playing .radio-music-notes i{animation:table-radio-note 2.4s ease-out infinite}.scene-radio.is-playing .radio-music-notes i+i{animation-delay:1.2s}
+@keyframes table-radio-note{0%{opacity:0;transform:translateY(8px) rotate(-10deg)}25%{opacity:.85}85%,100%{opacity:0;transform:translateY(-15px) rotate(8deg)}}
+
+/* Leave the illustrated radio and table clear of the existing map labels. */
+.spot-almacen{top:33%}
+@media(max-width:700px) and (orientation:portrait){.harbor-status{top:218px;bottom:auto;left:14px;right:auto;max-width:calc(100% - 28px)}}
