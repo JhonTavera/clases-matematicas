@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#143943"><meta name="description" content="Una aventura en el puerto: conoce a tu equipo, descubre las pistas y dirige tu importadora con el modelo de Wilson."><title>Puerto Fortuna · Una aventura de inventarios</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="adventure.css"><script src="model.js" defer></script><script src="campaign.js" defer></script><script src="adventure.js" defer></script></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#143943"><meta name="description" content="Una aventura en el puerto: conoce a tu equipo, descubre las pistas y dirige tu importadora con el modelo de Wilson."><title>Puerto Fortuna · Una aventura de inventarios</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="adventure.css?v=20261205-mobile2"><script src="model.js" defer></script><script src="campaign.js" defer></script><script src="adventure.js?v=20261205-mobile2" defer></script></head>
 <body>
 <main id="game" class="game welcome" aria-label="Puerto Fortuna, juego de inventarios">
   <div class="scene-window" aria-hidden="true"><div id="world" class="world"><img class="world-art" src="assets/harbor-sales.png" alt=""><div class="sea-glimmer"></div><div class="floating-motes"></div><div class="harbor-life" aria-hidden="true">
@@ -21,9 +21,11 @@
   </div>
   <div class="location-title" id="location-title" hidden><small>ATLAS IMPORTS</small><h2 id="location-name">Oficina de compras</h2></div>
   <button class="back-map" id="back-map" hidden>Volver al patio</button>
+  <div class="conversation-stage">
   <div class="hero-character" id="hero-character" aria-hidden="true"><div class="character-shadow"></div><div id="speaker-sprite" class="sprite director"></div><span class="talk-marks">♫</span></div>
   <section id="dialogue" class="dialogue" aria-labelledby="speaker-name"><div class="speaker-tag"><strong id="speaker-name">Don Ernesto</strong><span id="speaker-role">Fundador de Atlas Imports</span></div><div class="dialogue-content"><p id="dialogue-text" aria-live="off">¡Hola! El puerto está lleno de oportunidades… y necesitamos a alguien que sepa tomar buenas decisiones. ¿Cómo te llamas?</p><div id="name-entry"><form id="name-form"><label for="player-name" class="sr-only">Tu nombre de gerente</label><input id="player-name" autocomplete="given-name" maxlength="24" placeholder="Tu nombre" required><button class="gold-button" type="submit">Comenzar aventura</button></form><button id="continue-saved" class="text-button" hidden>Continuar mi empresa</button></div><div class="dialogue-bottom" id="dialogue-bottom" hidden><span id="dialogue-progress"></span><button id="expand-clue" class="text-button clue-expand" hidden>Ver ficha</button><button id="dialogue-next" class="gold-button">Continuar</button></div></div></section>
-  <section class="clue-prop" id="clue-prop" hidden aria-label="Información del equipo"></section>
+  <section class="clue-prop" id="clue-prop" hidden aria-label="Información del equipo" tabindex="0"></section>
+  </div>
   <div class="map-dock" id="map-dock" hidden><button data-office="compras">Compras <span>!</span></button><button data-office="almacen">Almacén <span>!</span></button><button data-office="ventas">Ventas <span>!</span></button><button data-office="despacho">Mi despacho <span>✎</span></button></div>
   <div id="toast" class="toast" role="status"></div>
   <div id="celebration" class="celebration" aria-hidden="true"></div>

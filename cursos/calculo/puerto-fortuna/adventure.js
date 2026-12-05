@@ -47,7 +47,31 @@
     const label=condition==='closed'?'El puerto cerró':worn?'Necesitamos recuperarnos':['Un nuevo comienzo','¡Primeras mejoras!','El puerto se ilumina','¡Una empresa de primera!'][state.upgrade];
     $('harbor-condition-label').textContent=label;$('harbor-condition-icon').textContent=condition==='closed'?'☂':worn?'☁':state.upgrade?'✦':'⚓';
   }
-  function camera(office){const world=$('world');world.style.setProperty('--focus-x',({compras:'23%',almacen:'52%',ventas:'80%',despacho:'20%'})[office]||'50%');world.classList.toggle('zoom',office!=='map'&&office!=='welcome');}
+  let cameraOffice='welcome';
+  function camera(office=cameraOffice){
+    cameraOffice=office;
+    const world=$('world'),game=$('game'),focus=({compras:.23,almacen:.52,ventas:.80,despacho:.20})[office];
+    const zoom=focus!==undefined,scale=zoom?1.6:1;
+    // Pan the selected office into view, including when most of the wide artwork
+    // is cropped on a phone. Clamp at the edges so the sea background never ends.
+    const limitX=Math.max(0,(world.offsetWidth*scale-game.clientWidth)/2);
+    const limitY=Math.max(0,(world.offsetHeight*scale-game.clientHeight)/2);
+    const panX=zoom?Math.max(-limitX,Math.min(limitX,(.5-focus)*world.offsetWidth*scale)):0;
+    const panY=zoom?Math.max(-limitY,Math.min(limitY,-.07*world.offsetHeight*scale)):0;
+    world.style.setProperty('--camera-x',`${panX}px`);
+    world.style.setProperty('--camera-y',`${panY}px`);
+    world.classList.toggle('zoom',zoom);
+  }
+  // Rotation, browser toolbar changes and fullscreen all change the framing.
+  new ResizeObserver(()=>{
+    const world=$('world');
+    // An orientation change must reframe immediately; animating from the old
+    // viewport would briefly expose an empty strip beside the illustration.
+    world.style.transition='none';
+    camera();
+    world.getBoundingClientRect();
+    requestAnimationFrame(()=>world.style.removeProperty('transition'));
+  }).observe($('game'));
   function showMap(){stopTyping();stopSpeech();camera('map');$('game').classList.remove('welcome','cinematic');$('game-logo').hidden=true;$('hud').hidden=false;$('objective').hidden=false;$('harbor-status').hidden=false;$('office-hotspots').hidden=false;$('map-dock').hidden=false;$('dialogue').hidden=true;$('hero-character').hidden=true;$('clue-prop').hidden=true;$('location-title').hidden=true;$('back-map').hidden=true;$('simulation').hidden=true;updateHUD();if(!state.last)state.phase='map';save();}
   function stopTyping(){clearInterval(typing);typing=null;$('hero-character').classList.remove('talking');$('dialogue').classList.remove('typing');}
   function completeText(){stopTyping();$('dialogue-text').textContent=typeText;typed=typeText.length;$('dialogue-next').textContent=page===sequence.length-1?(sequence[page].lastLabel||'Volver al patio'):'Continuar';sayStatus(`${people[currentSpeaker].name}: ${typeText}`);}
@@ -56,7 +80,9 @@
     $('speaker-name').textContent=npc.name;$('speaker-role').textContent=npc.role;$('speaker-sprite').className=`sprite ${npc.sprite}`;
     $('dialogue-progress').textContent=`${page+1} / ${sequence.length}`;
     typeText=item.text;typed=0;$('dialogue-text').textContent='';$('dialogue-next').textContent='Mostrar todo';
-    $('clue-prop').hidden=!item.prop;$('expand-clue').hidden=!item.prop;if(item.prop)$('clue-prop').innerHTML=clueHTML(item.prop);
+    $('game').classList.toggle('has-clue',!!item.prop);
+    $('dialogue-text').scrollTop=0;
+    $('clue-prop').hidden=!item.prop;$('expand-clue').hidden=!item.prop;if(item.prop){$('clue-prop').innerHTML=clueHTML(item.prop);$('clue-prop').scrollTop=0;}
     $('dialogue').classList.add('typing');$('hero-character').classList.add('talking');talkVoice(typeText,currentSpeaker);
     if(reduceMotion){completeText();return;}
     typing=setInterval(()=>{typed=Math.min(typeText.length,typed+1);$('dialogue-text').textContent=typeText.slice(0,typed);if(voice==='game'&&typed%3===0&&/[^\s.,!?¡¿]/.test(typeText[typed-1]))tone(npc.pitch+(typed%7)*24,.065,.08,'triangle');if(typed>=typeText.length)completeText();},24);
