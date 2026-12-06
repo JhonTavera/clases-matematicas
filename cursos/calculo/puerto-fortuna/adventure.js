@@ -7,7 +7,7 @@
   const people={director:{name:'Don Ernesto',role:'Fundador de Atlas Imports',sprite:'director',pitch:145},compras:{name:'Lucía',role:'Compras e importaciones',sprite:'accountant',pitch:235},almacen:{name:'Mara',role:'Jefa de almacén',sprite:'warehouse',pitch:195},ventas:{name:'Leo',role:'Equipo de ventas',sprite:'sales',pitch:180}};
   let state=P.fresh(),saved=null,voice='game',volume=.35,audioCtx=null,sequence=[],page=0,onConversationEnd=null,currentSpeaker='director',typing=null,typeText='',typed=0,toastTimer=null,simTimer=null,pending=null,busy=false,mode='q',openedNotebookFromDesk=false;
   // The radio always starts off, even if it was on during the previous visit.
-  let musicEnabled=false,musicVolume=.14,musicAttempt=0;
+  let musicEnabled=false,musicVolume=.14,musicAttempt=0,reportFileURL=null;
   const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   try{const pref=JSON.parse(localStorage.getItem(AUDIOKEY)||'null');if(pref&&['game','speech','off'].includes(pref.voice)){voice=pref.voice;volume=Math.min(1,Math.max(0,Number(pref.volume)||0));if(Number.isFinite(pref.musicVolume))musicVolume=Math.min(1,Math.max(0,pref.musicVolume));}}catch{}
   try{const candidate=JSON.parse(localStorage.getItem(KEY)||'null');if(candidate?.version===2&&typeof candidate.name==='string'&&candidate.name.length>0&&Number.isInteger(candidate.level)&&candidate.level>=0&&candidate.level<=2&&Number.isFinite(candidate.baseBank)&&candidate.baseBank>0){
@@ -44,6 +44,8 @@
   function current(){return P.contracts[state.level];}
   function updateHUD(){
     $('debrief-button').hidden=!A.canReview(state);
+    $('report-button').hidden=!A.canReview(state);
+    $('decision-hint').hidden=!A.hintStatus(state).owned;
     $('chapter-label').textContent=`CAPÍTULO ${state.level+1} DE 3`;$('chapter-title').textContent=current().title;
     $('bank-value').textContent=money(state.bank);$('bank-fill').style.width=`${Math.min(100,state.bank/P.GOAL*100)}%`;$('bank-button').classList.toggle('danger',state.bank<6000);
     $('bank-button').setAttribute('aria-label',`Fondo de empresa: ${money(state.bank)}. Meta: ${money(P.GOAL)}. Ver reglas.`);
@@ -196,9 +198,66 @@
       if(tick>=80)finishSimulation();};
     step();simTimer=setInterval(step,reduceMotion?6:100);
   }
-  function finishSimulation(){if(!busy||!pending)return;clearInterval(simTimer);simTimer=null;busy=false;state.last=pending;state.bank=pending.bank;state.upgrade=pending.upgrade;state.phase='result';state.completed=state.level===2&&state.bank>=P.GOAL&&pending.delta>=0;pending=null;save();$('simulation').hidden=true;showMap();state.phase='result';save();showResult(true);}
+  function finishSimulation(){if(!busy||!pending)return;clearInterval(simTimer);simTimer=null;busy=false;state.last=pending;state.bank=pending.bank;state.upgrade=pending.upgrade;state.phase='result';state.completed=state.level===2&&state.bank>=P.GOAL&&pending.delta>=0;pending=null;save();$('simulation').hidden=true;showMap();state.phase='result';save();showResult(true);if(state.level===2)openStudentReport();}
   function chair(level){const colors=[['#9b7250','#c09b72'],['#9b6344','#d7a27b'],['#367986','#70a5ac'],['#3c5c66','#d5ad55']][level];return `<svg viewBox="0 0 180 180" role="img" aria-label="${['Sillón viejo con remiendos','Sillón reparado','Sillón cómodo tapizado','Sillón de lujo con detalles dorados'][level]}"><ellipse cx="90" cy="163" rx="64" ry="10" fill="#6d825c22"/><path d="M45 127 38 164h14l9-33m65-4 12 37h-14l-9-33" fill="${level===3?'#ac8138':'#70523a'}"/><rect x="39" y="20" width="103" height="114" rx="${level===0?'16':'25'}" fill="${colors[0]}" stroke="${level===3?'#d3a84a':'#6a5a42'}" stroke-width="${level===3?'7':'3'}"/><rect x="49" y="30" width="83" height="82" rx="18" fill="${colors[1]}"/><path d="M50 104h81l17 28H31Z" fill="${colors[0]}" stroke="#6d614b" stroke-width="2"/><path d="M34 98h16v43H28V99q0-16 13-15m93 14h-16v43h22V99q0-16-13-15" fill="${colors[1]}" stroke="${colors[0]}" stroke-width="5"/>${level===0?'<path d="m80 51 24 2-2 25-24-2Z" fill="#dfc9a0" stroke="#836447" stroke-dasharray="3 3" stroke-width="2"/><path d="m53 92 11-7-3 14 13-5" fill="none" stroke="#765337" stroke-width="3"/><path d="M101 111 96 119l12 5" fill="none" stroke="#cbb282" stroke-width="3"/>':'<path d="m70 52 19 15 21-15m-40 37 19-22 21 22" fill="none" stroke="#ffffff22" stroke-width="2"/><circle cx="89" cy="67" r="4" fill="#233f4533"/>'}${level===3?'<path d="m70 19 4-17 16 10 16-10 4 17" fill="#e7c268" stroke="#b9933f" stroke-width="2"/><circle cx="90" cy="15" r="3" fill="#fff3b4"/>':''}</svg>`;}
   function celebrate(){if(reduceMotion)return;$('results').append($('celebration'));$('celebration').innerHTML='';for(let i=0;i<55;i++){const el=document.createElement('span');el.className='confetti'+(i%7===0?' star':'');el.textContent=i%7===0?'✦':'';el.style.left=`${Math.random()*100}%`;el.style.setProperty('--drift',`${Math.random()*300-150}px`);el.style.animationDelay=`${Math.random()*.9}s`;el.style.animationDuration=`${2+Math.random()*2}s`;if(i%7!==0)el.style.background=['#f2cb62','#e67a57','#7fc1ac','#e9e6c2'][i%4];$('celebration').append(el);}setTimeout(()=>$('celebration').replaceChildren(),5000);}
+  function hintHTML(level){
+    const base='<p>Primero expresa todos los datos en el mismo período: demanda anual <b>D</b>, costo fijo de importar un pedido <b>K</b> y almacenamiento por unidad y año <b>H</b>.</p><p>Si el lote tiene <b>Q</b> unidades, el costo anual de pedir es <b>(D / Q) × K</b>. Con reposición inmediata y ventas constantes, el inventario medio es <b>Q / 2</b> y almacenarlo cuesta <b>(Q / 2) × H</b>.</p>';
+    if(level===0)return base+'<p>En este contrato, cambiar Q no cambia los ingresos ni el precio de compra. Para maximizar la ganancia, minimiza la suma de pedir y almacenar. Pedir poco aumenta los trámites; pedir mucho aumenta el inventario.</p><p>Deriva esa suma respecto de Q e iguala la derivada a cero, o usa <b>Q* = √(2DK / H)</b>. Calcula con los datos de tus informes y compara los enteros vecinos. Finalmente comprueba la ganancia: ingresos menos compra, trámites y almacenamiento.</p>';
+    if(level===1)return base+'<p>Aquí también cambia el precio de compra. Escribe el costo total anual de cada tramo: <b>D × precio del tramo + (D / Q) × K + (Q / 2) × H</b>.</p><p>Calcula el candidato de Wilson y verifica si pertenece al tramo que estás evaluando. Revisa además los límites donde empieza un descuento y el límite del almacén. Descarta las cantidades que no quepan o que no tengan derecho a ese precio.</p><p>Compara el costo total de los candidatos factibles, con unidades enteras. Un precio unitario menor sólo conviene si el ahorro compensa los otros costos. Elige la alternativa con mayor ganancia total.</p>';
+    return base+'<p>Separa dos decisiones: <b>cuánto pedir</b> y <b>cuándo pedir</b>. Usa Wilson para estudiar el lote y comprueba los enteros vecinos.</p><p>Convierte la demanda anual en demanda diaria usando el año comercial del juego. El punto de reorden debe cubrir lo que se venderá mientras viaja el barco: <b>demanda diaria × plazo de entrega</b>.</p><p>Para introducirlo en el juego, convierte ese inventario a porcentaje de tu propio lote: <b>(punto de reorden / Q) × 100</b>. No confundas unidades con porcentaje: si cambias Q, debes recalcularlo.</p><p>Un punto demasiado bajo pierde ventas y genera penalizaciones. Uno demasiado alto acumula una reserva que cuesta almacenar. Comprueba ambos efectos al comparar la ganancia de tu estrategia.</p>';
+  }
+  function refreshHintOffer(){
+    const status=A.hintStatus(state);
+    $('paid-hint-offer').hidden=!status.eligible;
+    $('buy-hint').disabled=!status.owned&&!status.canBuy;
+    $('buy-hint').textContent=status.owned?'Releer mi pista · ya pagada':`Pedir una pista · ${money(A.HINT_COST)}`;
+    $('hint-purchase-note').textContent=status.owned?'Puedes consultarla de nuevo sin otro cobro.':status.reason||'Un solo pago por contrato. Se descuenta del fondo y no se devuelve al reintentar.';
+    $('decision-hint').hidden=!status.owned;
+  }
+  function openHint(){
+    let status=A.hintStatus(state);
+    if(!status.owned){
+      const purchase=A.purchaseHint(state);if(!purchase.valid){toast(purchase.error);return;}
+      state=purchase.state;
+      const previous=state.last.result;state.last=P.settle(state,previous.q,previous.percent);
+      state.bank=state.last.bank;state.upgrade=state.last.upgrade;
+      state.completed=state.level===2&&state.bank>=P.GOAL&&state.last.delta>=0;
+      save();updateHUD();showResult(false);
+    }
+    const entry=A.normalize(state.history).find(item=>item.level===state.level);
+    $('hint-receipt').textContent=`Pista del contrato ${state.level+1} · ${money(A.HINT_COST)} pagados después del intento ${entry.hint.afterAttempt}. Releerla no cuesta más.`;
+    $('hint-content').innerHTML=hintHTML(state.level);
+    $('hint-dialog').showModal();$('hint-title').focus({preventScroll:true});$('hint-dialog').scrollTop=0;
+  }
+  function helpDescription(entry){
+    const parts=[];
+    if(entry.hint)parts.push(`Pista de ${money(entry.hint.cost)} tras el intento ${entry.hint.afterAttempt}`);
+    if(entry.solutionAfterAttempt)parts.push(`Solución final consultada tras el intento ${entry.solutionAfterAttempt}`);
+    return parts.join(' · ')||'Sin ayuda registrada';
+  }
+  function reportRowsHTML(report){
+    return report.rows.map(row=>`<article class="student-contract"><span class="paper-eyebrow">CONTRATO ${row.level+1}</span><h3>${P.contracts[row.level].title}</h3><div class="report-values"><div><span>Primera ganancia</span><strong>${money(row.firstProfit,2)}</strong></div><div><span>Última ganancia</span><strong>${money(row.profit,2)}</strong></div><div><span>Máxima posible</span><strong>${money(row.maxProfit,2)}</strong></div><div><span>Intentos</span><strong>${num(row.attempts)}</strong></div></div><p class="help-record ${row.hint||row.solutionAfterAttempt?'used-help':''}">${helpDescription(row)}</p></article>`).join('');
+  }
+  function openStudentReport(){
+    if(!A.canReview(state))return;
+    const report=A.report(state.history);
+    $('student-report-title').textContent='¡Gracias por jugar!';
+    $('student-report-name').textContent=`Gerencia: ${state.name} · ${report.complete?'Tres contratos entregados':`Registro disponible: ${report.rows.length} de los tres contratos`}.`;
+    $('student-report-content').innerHTML=`<section class="report-totals"><div><span>Ganancia total conseguida</span><strong>${money(report.profit,2)}</strong></div><div><span>Máxima ganancia total posible</span><strong>${money(report.maxProfit,2)}</strong></div></section><p class="small-note">Sumamos la última ganancia de cada contrato entregado, sin acumular reintentos. Total de las primeras propuestas: <b>${money(report.firstProfit,2)}</b>.</p><div class="report-statline"><span><b>${num(report.attempts)}</b> intentos</span><span><b>${report.aidedContracts}</b> ${report.aidedContracts===1?'contrato con ayuda':'contratos con ayuda'}</span><span><b>${money(report.hintSpent)}</b> en pistas</span></div>${reportRowsHTML(report)}<p class="report-fund">Fondo de empresa al cierre: <b>${money(state.bank,2)}</b>. Es distinto de la ganancia total: incluye el fondo inicial, las metas y el gasto en pistas.</p>`;
+    prepareReportFile();$('student-report').showModal();$('student-report-title').focus({preventScroll:true});$('student-report').scrollTop=0;
+  }
+  function prepareReportFile(){
+    if(!A.canReview(state))return;
+    const report=A.report(state.history),lines=['PUERTO FORTUNA · INFORME DE GERENCIA','¡Gracias por jugar!','Estudiante: '+state.name,`Contratos entregados: ${report.rows.length}/3`,'',`Ganancia total conseguida (últimas propuestas): ${money(report.profit,2)}`,`Máxima ganancia total posible: ${money(report.maxProfit,2)}`,`Ganancia total de primeras propuestas: ${money(report.firstProfit,2)}`,`Intentos: ${report.attempts} · Contratos con ayuda: ${report.aidedContracts} · Gasto en pistas: ${money(report.hintSpent)}`,''];
+    for(const row of report.rows)lines.push(`CONTRATO ${row.level+1}: ${P.contracts[row.level].title}`,`Primera propuesta: ${num(row.first.q)} unidades${row.level===2?` · reorden ${num(row.first.percent,2)} %`:''}`,`Última propuesta: ${num(row.last.q)} unidades${row.level===2?` · reorden ${num(row.last.percent,2)} %`:''}`,`Ganancia primera: ${money(row.firstProfit,2)} · última: ${money(row.profit,2)} · máxima: ${money(row.maxProfit,2)}`,`Intentos: ${row.attempts} · ${helpDescription(row)}`,'');
+    lines.push(`Fondo al cierre: ${money(state.bank,2)}`,'Las ganancias se suman una sola vez por contrato. El fondo descuenta metas y pistas.','Registro local del juego; acompáñalo con tus cálculos para tu docente.');
+    const text=lines.join('\n');$('report-copy').value=text;
+    if(reportFileURL)URL.revokeObjectURL(reportFileURL);
+    reportFileURL=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/plain;charset=utf-8'}));
+    $('download-report').href=reportFileURL;
+
+  }
   function balanceHTML(s,result,best=null){
     const rows=[['Ventas','revenue'],['Compra de productos','purchase'],['Aduana y trámites','ordering'],['Almacenamiento','holding']];
     if(s.lead)rows.push(['Penalización por ventas perdidas','penalty']);rows.push(['Utilidad','profit']);
@@ -211,6 +270,10 @@
       return `<article class="debrief-contract"><span class="paper-eyebrow">CONTRATO ${entry.level+1}</span><h3>${P.contracts[entry.level].title}</h3><p><b>Primera propuesta registrada:</b> ${num(entry.first.q)} unidades${s.lead?` · reorden al ${num(entry.first.percent,2)} %`:''}.<br>Propuestas entregadas: ${num(entry.attempts)}.</p><div class="review-table">${balanceHTML(s,result,best)}</div><details><summary>Desarrollo del modelo</summary>${explanationHTML(entry.level,{result,best,gap:Math.max(0,best.profit-result.profit)})}</details></article>`;
     }).join('')+'<p class="review-reference">Modelo: demanda constante, año de 360 días y los costos indicados por cada equipo. Referencia: <a href="https://scx-static-assets.s3.amazonaws.com/SCx%20Key%20Concept%20Documents/MITx_SCx_KeyConcept_SC1x_FV.pdf#page=24" target="_blank" rel="noopener">MITx · Inventarios y EOQ</a>.</p>';
     if($('menu').open)$('menu').close();
+    $('debrief-content').querySelectorAll('.debrief-contract details').forEach((detail,index)=>detail.addEventListener('toggle',()=>{
+      if(!detail.open)return;const entry=A.normalize(state.history)[index];
+      state.history=A.recordSolution(state.history,entry.level);save();
+    }));
     $('debrief').showModal();$('debrief-title').focus({preventScroll:true});$('debrief').scrollTop=0;
   }
   function explanationHTML(level,r){
@@ -232,14 +295,16 @@
     $('furniture-after').parentElement.classList.toggle('upgraded',state.upgrade>state.baseUpgrade);
     $('upgrade-word').textContent=state.upgrade>state.baseUpgrade?'MEJORA DESBLOQUEADA':'TU DESPACHO';
     $('upgrade-title').textContent=zero?'Cerrado por ahora':state.upgrade>state.baseUpgrade?['','¡Adiós, remiendos!','Comodidad de gerente','Un sillón de primera'][state.upgrade]:r.delta<0?'Mantenimiento pendiente':'El sillón puede esperar';
-    $('rival-car').hidden=zero||r.stars===3;$('earned-profit').textContent=money(r.result.profit);$('target-profit').textContent=money(r.target);$('fund-delta').textContent=(r.delta>=0?'+':'−')+money(Math.abs(r.delta));$('fund-delta-card').classList.toggle('negative',r.delta<0);
-    $('fund-explanation').textContent=`Fondo: ${money(state.baseBank)} ${r.delta>=0?'+':'−'} ${money(Math.abs(r.delta))} = ${money(r.bank)}${zero?' (mínimo 0)':''}. ${final&&!state.completed?`Sigues en pie, pero falta llegar a la meta final de ${money(P.GOAL)}.`:''}`;
+    $('rival-car').hidden=zero||r.stars===3;$('earned-profit').textContent=money(r.result.profit,2);$('maximum-profit').textContent=money(r.best.profit,2);$('target-profit').textContent=money(r.target);$('fund-delta').textContent=(r.netDelta>=0?'+':'−')+money(Math.abs(r.netDelta));$('fund-delta-card').classList.toggle('negative',r.netDelta<0);
+    $('profit-distance').textContent=r.exact?'Tu estrategia alcanza la ganancia máxima.':`Diferencia con la máxima: ${money(r.gap,2)}. Tu ganancia equivale al ${num(r.result.profit/r.best.profit*100,2)} % de la máxima posible.`;
+    $('fund-explanation').textContent=`Fondo: ${money(state.baseBank)} ${r.delta>=0?'+':'−'} ${money(Math.abs(r.delta))}${r.hintCost?` − ${money(r.hintCost)} de pista`:''} = ${money(r.bank)}${zero?' (mínimo 0)':''}. ${final&&!state.completed?`Sigues en pie, pero falta llegar a la meta final de ${money(P.GOAL)}.`:''}`;
     let meter=$('result-bank-panel');if(!meter){meter=document.createElement('div');meter.id='result-bank-panel';meter.className='result-bank-panel';$('fund-explanation').after(meter);}
     meter.innerHTML=`<div><span>Fondo de la empresa</span><strong>${money(r.bank)} / ${money(P.GOAL)}</strong></div><div class="bank-track" role="progressbar" aria-label="Fondo hacia la meta" aria-valuemin="0" aria-valuemax="${P.GOAL}" aria-valuenow="${Math.min(P.GOAL,Math.round(r.bank))}"><span style="width:${Math.min(100,(animate?state.baseBank:r.bank)/P.GOAL*100)}%"></span><i></i></div>`;
     if(animate)requestAnimationFrame(()=>requestAnimationFrame(()=>{meter.querySelector('.bank-track>span').style.width=`${Math.min(100,r.bank/P.GOAL*100)}%`;}));
     $('harbor-change').textContent=zero?'El muelle cierra y la lluvia llega al patio.':r.delta<0?'El puerto pierde color y quedan reparaciones pendientes.':state.upgrade>state.baseUpgrade?['','Tu despacho mejora. El equipo celebra una estrategia brillante.','Encendimos las guirnaldas: el puerto celebra tu segunda mejora.','¡Atlas luce su gerencia de oro! El puerto celebra tus decisiones.'][state.upgrade]:'El puerto sigue activo. Una estrategia más eficiente permitirá renovarlo.';
     $('accounting-table').innerHTML=balanceHTML(current().scenario,r.result);$('result-details').open=false;
     $('result-review').hidden=!A.canReview(state);
+    $('result-report').hidden=!A.canReview(state);refreshHintOffer();
     $('result-next').hidden=!zero&&r.delta<0;$('result-next').textContent=zero?'Reabrir una nueva empresa':state.completed?'Visitar mi empresa':final?'Empezar una nueva travesía':'Ver la siguiente novedad';
     $('result-retry').hidden=zero;$('result-retry').textContent=A.canReview(state)?'Practicar este contrato':'Rehacer mi estrategia';$('retry-note').hidden=zero;
     if(!$('results').open)$('results').showModal();
@@ -266,6 +331,8 @@
   $('menu-button').addEventListener('click',()=>{$('restart-confirm').hidden=true;$('menu').showModal();});$('restart-button').addEventListener('click',()=>$('restart-confirm').hidden=false);$('confirm-restart').addEventListener('click',restart);
   $('credits-button').addEventListener('click',()=>{$('menu').close();$('credits').showModal();});
   $('result-review').addEventListener('click',openDebrief);$('debrief-button').addEventListener('click',openDebrief);
+  $('buy-hint').addEventListener('click',openHint);$('decision-hint').addEventListener('click',openHint);
+  $('result-report').addEventListener('click',openStudentReport);$('report-button').addEventListener('click',()=>{$('menu').close();openStudentReport();});
   $('expand-clue').addEventListener('click',()=>{const office=sequence[page]?.prop;if(!office)return;completeText();$('report-title').textContent='La ficha de '+people[office].name;$('report-content').innerHTML=clueHTML(office);$('office-report').showModal();});
   $('rules-button').addEventListener('click',()=>{$('menu').close();$('rules').showModal();});
   if(document.documentElement.requestFullscreen){const fullscreen=document.createElement('button');fullscreen.className='outline-button full-width';fullscreen.textContent='Jugar en pantalla completa';fullscreen.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();$('menu').close();}catch{toast('El navegador no permitió la pantalla completa.');}});$('rules-button').before(fullscreen);}

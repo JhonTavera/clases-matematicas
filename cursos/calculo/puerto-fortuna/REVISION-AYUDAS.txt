@@ -1,0 +1,52 @@
+PUERTO FORTUNA — PISTAS E INFORME DE GERENCIA
+5 de diciembre de 2026
+
+CAMBIOS
+- Pista de procedimiento por $3.000 del fondo, disponible si el primer intento
+  no obtuvo tres estrellas y el resultado actual aún está por debajo de ellas.
+- Una compra por contrato. La relectura es gratuita y el gasto no se devuelve
+  al reintentar o recargar. No se permite agotar el fondo al comprar.
+- Wilson, descuentos/capacidad y reorden se explican con variables y argumentos,
+  sin revelar el lote óptimo ni el porcentaje correcto.
+- Cada resultado compara ganancia conseguida y máxima posible; se muestran
+  diferencia y porcentaje. Las cuentas parciales no muestran el lote óptimo.
+- Al entregar el contrato 3 se abre automáticamente el agradecimiento y el
+  informe: primera/última ganancia, máximo, intentos y uso de ayudas por contrato.
+- Total de ganancias: última propuesta de cada contrato, sin sumar reintentos.
+  Fondo final y gasto en pistas se muestran por separado.
+- Las consultas de una solución final quedan identificadas, con el intento tras
+  el que se hicieron. El informe tiene descarga .txt y texto para copiar.
+
+PRUEBAS FUNCIONALES EN NAVEGADOR
+Partida «Prueba de ayudas», realizada mediante la interfaz:
+1. Contrato 1: 600 unidades, pista de $3.000, relectura, recarga y reintento
+   con 1.095. Fondo después de comprar: $18.400; al reintentar: $12.000;
+   al corregir: $20.854,66. Se mantuvo un solo cobro.
+2. Contrato 2: 1.500 unidades al primer intento; no se ofreció una pista.
+3. Contrato 3: 4.800 unidades con reorden del 5 %, pista y reintento al 10 %.
+   El informe se abrió automáticamente después de ambas entregas del contrato.
+4. Resultado: cinco intentos, dos pistas pagadas ($6.000), ganancia total última
+   de $278.904,66 y primera de $252.678,57; fondo final de $43.904,66.
+5. Se abrió la solución final del contrato 2. El informe pasó a indicar tres
+   contratos con ayuda, distinguiendo esa consulta de las dos pistas de pago.
+6. Se verificó el contenido del archivo descargado Puerto-Fortuna-informe.txt,
+   incluidos totales, decisiones, intentos y ayudas, y el texto para copiar.
+
+REVISIÓN VISUAL
+Informe y pista inspeccionados en 390 x 844 y 320 x 568; informe también en
+844 x 390 y escritorio 1366 x 768. Los paneles permiten desplazamiento vertical.
+Sin errores en la consola observada. Capturas locales en revision-ayudas/.
+Son tamaños emulados: no se probaron teléfonos físicos en esta revisión.
+
+PRUEBAS DE CÓDIGO
+model.test.cjs, campaign.test.cjs, assessment.test.cjs y validate.cjs pasan.
+Cubren cálculos, progresión, gasto único, reintento y recarga sin reembolso,
+fondos insuficientes, ausencia de oferta tras tres estrellas o solución vista,
+registro de ayudas y sumas de ganancias sin duplicar intentos.
+Se regeneraron Puerto-Fortuna.html, Import-Empire.html y dist/index.html.
+
+ALCANCE
+El historial y el informe son locales; no acreditan identidad ni son un registro
+protegido contra modificación. Las partidas antiguas sólo conservan los datos
+que estaban registrados. Las puntuaciones de REVISION-UX.txt corresponden a la
+revisión anterior; esta actualización no recibió una nueva nota independiente.

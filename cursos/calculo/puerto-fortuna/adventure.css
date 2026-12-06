@@ -209,3 +209,19 @@ dialog{color:var(--ink);font-family:var(--body);padding:0;max-height:90dvh;overf
  .review-table td:nth-child(2)::before,.review-table td:nth-child(3)::before{display:block;font-size:11px;font-weight:normal;color:#6b735b;margin-bottom:3px}
  .review-table td:nth-child(2)::before{content:'Tu primera decisión'}.review-table td:nth-child(3)::before{content:'Referencia óptima'}
 }
+
+/* Paid guidance and a compact, readable hand-in report. */
+.profit-comparison,.report-totals{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:22px 0 10px;padding:18px 14px;background:#e8eedc;border:1px solid #c2cfae;border-radius:12px}
+.profit-comparison span,.report-totals span,.report-values span{display:block;font-size:12px;line-height:1.4;color:#586b55;margin-bottom:6px}
+.profit-comparison strong,.report-totals strong{font-size:23px;line-height:1.3;color:#315e55;overflow-wrap:anywhere}
+.result-accounts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hint-offer{padding:18px;margin:22px 0;border:1px dashed #b89b5c;border-radius:12px;background:#f5e8c8}.hint-offer p{font-size:15px!important;margin:8px 0}.hint-offer small{display:block;line-height:1.5;color:#715d40;margin-top:10px}
+.hint-paper p{margin:16px 0}.hint-paper b{color:#315e55}
+.student-report{width:min(790px,calc(100vw - 24px))}.student-report h2{color:#315e55}.student-report #student-report-name{font-size:18px;margin-top:12px}
+.report-statline{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.report-statline span{padding:6px 10px;background:#e9ddbc;border-radius:8px;font-size:13px}
+.student-contract{border-top:1px dashed #c1a57a;padding:18px 0}.student-contract h3{font-size:24px;margin:5px 0 14px}.report-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.report-values strong{font-size:16px;overflow-wrap:anywhere}
+.student-report .help-record{font-size:14px;padding:9px 12px;background:#e7ecda;border-radius:8px;margin:14px 0 0}.student-report .used-help{background:#f4dfb9;color:#785527}.report-fund{border-top:1px solid #c1a57a;padding-top:18px;font-size:15px!important}
+@media(max-width:600px){.profit-comparison,.report-totals{padding:12px 10px;gap:10px}.profit-comparison strong,.report-totals strong{font-size:18px}.report-values{grid-template-columns:repeat(2,minmax(0,1fr))}.student-report h3{font-size:22px}.student-report p{overflow-wrap:anywhere}.hint-offer{padding:14px}}
+@media(max-width:360px){.profit-comparison strong,.report-totals strong{font-size:16px}.profit-comparison span,.report-totals span{font-size:11px}.report-values strong{font-size:14px}}
+
+.report-download{display:block;text-align:center;text-decoration:none}.report-copy-block{margin:18px 0}.report-copy-block textarea{box-sizing:border-box;width:100%;height:230px;resize:vertical;margin-top:12px;padding:12px;font:14px/1.6 monospace;background:#fffdf5;color:#243d43;border:1px solid #c1a57a;border-radius:8px}

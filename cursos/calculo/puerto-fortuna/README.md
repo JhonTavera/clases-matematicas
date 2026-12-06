@@ -24,12 +24,18 @@ Radio de la mesita verificada: carga inicial sin música, encendido y apagado al
 
 ## Uso en evaluación
 
-Las oficinas entregan datos y la libreta los reúne. Durante los contratos no se muestra el desarrollo de Wilson, ni una recomendación del lote correcto. Los balances parciales muestran solamente las cuentas de la decisión entregada. Al terminar el tercer contrato, o si la empresa cierra por agotar el fondo, aparece «Revisión de la gerencia»: primeras propuestas, número de intentos y comparación con el óptimo. El desarrollo del modelo se abre dentro de esa revisión. Si la partida termina antes, sólo se revisan los contratos entregados.
+Las oficinas entregan datos y la libreta los reúne. Después de cada intento, las cuentas de Lucía muestran la ganancia obtenida junto a la máxima posible, su diferencia y el porcentaje alcanzado. No revelan el lote óptimo.
 
-Rehacer conserva la primera propuesta y actualiza el resultado económico. Se advierte al estudiante antes de firmar. El registro se guarda localmente y se elimina al empezar otra empresa; no es un sistema de entrega o calificación protegido. Las partidas antiguas sólo pueden recuperar las respuestas que aún conservaban.
+Si la primera respuesta de un contrato no obtiene tres estrellas y el resultado actual sigue por debajo de esa puntuación, aparece una pista por $3.000 del fondo. Explica el procedimiento (Wilson, descuentos y capacidad o punto de reorden), sin sustituir los datos ni dar el pedido correcto. Se paga una vez por contrato, se puede releer gratis y el gasto persiste al reintentar y recargar. Debe quedar un fondo positivo para continuar. No se cobra una pista si ya se consultó la solución completa.
+
+Al entregar el tercer contrato aparece automáticamente «¡Gracias por jugar!» con el informe de gerencia: nombre, primera y última ganancia de cada contrato, máximo posible, intentos, pistas utilizadas y cuándo se consultaron. La ganancia total suma sólo la última propuesta de cada contrato; se muestran por separado el gasto en pistas y el fondo final. El informe se puede guardar como texto o copiar. También hay un informe parcial si la empresa quiebra antes. La revisión detallada del modelo continúa disponible al cierre; abrir una solución queda registrado junto al intento tras el cual se consultó.
+
+Rehacer conserva la primera propuesta y actualiza el resultado económico. El registro es local y se elimina al empezar otra empresa; no es un sistema de entrega o calificación protegido. Las partidas antiguas sólo pueden recuperar los datos que aún conservaban.
 
 ## Revisión de experiencia
 
 El personaje conserva su tamaño mientras se escribe el diálogo, entre sus páginas y al aparecer un informe. Los textos largos se desplazan dentro de su panel. El objetivo respeta el espacio de la barra de dinero; los resultados abren desde el título. En móvil, la comparación final muestra ambas cantidades sin desplazamiento lateral.
 
 Se completaron los tres contratos en navegador, incluido un reintento y la recuperación de las primeras propuestas al recargar. Se revisaron 320×568, 390×844, 844×390 y 1366×768. Las pruebas del modelo, campaña, registro y empaquetado pasan; no se observaron errores en consola durante el recorrido. Las pruebas de tamaño no sustituyen pruebas en dispositivos físicos. El alcance y las calificaciones del revisor están en [REVISION-UX.txt](REVISION-UX.txt).
+
+Comprobación de pistas e informe: partida completa con cinco intentos, dos pistas pagadas, consulta de una solución final, recarga, relectura sin cobro y descarga de texto. Los totales coinciden con las pruebas del modelo. Detalle en [REVISION-AYUDAS.txt](REVISION-AYUDAS.txt).
